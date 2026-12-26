@@ -8,7 +8,14 @@ The core is independent of any conversational AI vendor. It exposes typed REST A
 
 ## Source and quick start
 
-[Download the complete source archive](carrier-voice-ai-source.zip). Extract it and run the commands below from the extracted project directory. The archive contains the backend, tests, Docker configuration, documentation and ElevenLabs integration templates.
+Clone this repository and run the commands below from the project directory.
+
+```bash
+git clone https://github.com/NataliaRVega/carrier-voice-ai.git
+cd carrier-voice-ai
+```
+
+Browse the [backend](src/carrier_sales/), [tests](tests/), [documentation](docs/) and [integration templates](integrations/). The [original source archive](carrier-voice-ai-source.zip) is retained as a publication snapshot.
 
 ## Platform integrations
 
@@ -56,7 +63,7 @@ pytest -q
 
 ## ElevenLabs integration
 
-The source archive includes an integration guide, tool definitions, agent prompt and evaluation scenarios under `integrations/elevenlabs/`. These are configuration artifacts, not a provisioned agent. No credentials are stored.
+The [ElevenLabs integration directory](integrations/elevenlabs/) includes an integration guide, tool definitions, agent prompt and evaluation scenarios. These are configuration artifacts, not a provisioned agent. No credentials are stored.
 
 ## Security boundaries and limitations
 
@@ -66,6 +73,6 @@ The source archive includes an integration guide, tool definitions, agent prompt
 - SQLite is intended for a single shared-volume sandbox. No retention policy, encrypted storage or global rate limiter is implemented.
 - The internal rate ceiling is not directly returned; repeated probes may still infer bounds.
 - The legacy TCP adapter is historical reference only; external writes are disabled in the sandbox API.
-- Docker, hosted CI and live conversational tests have not been verified. No real business impact or latency metrics are claimed.
+- Docker and live conversational tests have not been verified. Hosted Python test results are available in [GitHub Actions](https://github.com/NataliaRVega/carrier-voice-ai/actions/workflows/ci.yml). No real business impact or latency metrics are claimed.
 
-See `docs/changes.md` inside the archive for provenance and implementation details.
+See [docs/changes.md](docs/changes.md) for provenance and implementation details.
