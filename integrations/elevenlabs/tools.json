@@ -1,0 +1,158 @@
+{
+  "format": "manual-configuration-manifest-v1",
+  "method": "POST",
+  "headers": {
+    "Authorization": "server-side secret bearer token",
+    "X-Conversation-ID": {
+      "dynamic_variable": "system__conversation_id"
+    }
+  },
+  "tools": [
+    {
+      "name": "verify_carrier",
+      "path": "/verify-carrier",
+      "body": {
+        "call_id": {
+          "type": "string",
+          "dynamic_variable": "system__conversation_id"
+        },
+        "mc_number": {
+          "type": "string",
+          "source": "agent"
+        }
+      },
+      "required": [
+        "call_id",
+        "mc_number"
+      ]
+    },
+    {
+      "name": "send_otp",
+      "path": "/send-otp",
+      "body": {
+        "call_id": {
+          "type": "string",
+          "dynamic_variable": "system__conversation_id"
+        },
+        "destination": {
+          "type": "string",
+          "source": "agent"
+        }
+      },
+      "required": [
+        "call_id",
+        "destination"
+      ]
+    },
+    {
+      "name": "verify_otp",
+      "path": "/verify-otp",
+      "body": {
+        "call_id": {
+          "type": "string",
+          "dynamic_variable": "system__conversation_id"
+        },
+        "code": {
+          "type": "string",
+          "source": "agent"
+        }
+      },
+      "required": [
+        "call_id",
+        "code"
+      ]
+    },
+    {
+      "name": "search_loads",
+      "path": "/search-loads",
+      "body": {
+        "call_id": {
+          "type": "string",
+          "dynamic_variable": "system__conversation_id"
+        },
+        "origin": {
+          "type": "string",
+          "source": "agent"
+        },
+        "destination": {
+          "type": "string",
+          "source": "agent"
+        },
+        "equipment_type": {
+          "type": "string",
+          "source": "agent"
+        }
+      },
+      "required": [
+        "call_id"
+      ]
+    },
+    {
+      "name": "select_load",
+      "path": "/select-load",
+      "body": {
+        "call_id": {
+          "type": "string",
+          "dynamic_variable": "system__conversation_id"
+        },
+        "load_id": {
+          "type": "string",
+          "source": "agent"
+        }
+      },
+      "required": [
+        "call_id",
+        "load_id"
+      ]
+    },
+    {
+      "name": "negotiate_rate",
+      "path": "/negotiate-rate",
+      "body": {
+        "call_id": {
+          "type": "string",
+          "dynamic_variable": "system__conversation_id"
+        },
+        "carrier_offer": {
+          "type": "number",
+          "source": "agent"
+        }
+      },
+      "required": [
+        "call_id",
+        "carrier_offer"
+      ]
+    },
+    {
+      "name": "book_load",
+      "path": "/book-load",
+      "body": {
+        "call_id": {
+          "type": "string",
+          "dynamic_variable": "system__conversation_id"
+        },
+        "carrier_confirmed": {
+          "type": "boolean",
+          "source": "agent"
+        }
+      },
+      "required": [
+        "call_id",
+        "carrier_confirmed"
+      ]
+    },
+    {
+      "name": "handoff",
+      "path": "/handoff",
+      "body": {
+        "call_id": {
+          "type": "string",
+          "dynamic_variable": "system__conversation_id"
+        }
+      },
+      "required": [
+        "call_id"
+      ]
+    }
+  ]
+}

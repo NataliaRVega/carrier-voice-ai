@@ -1,0 +1,13 @@
+services:
+  carrier-voice-api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      CARRIER_SALES_API_TOKEN: ${CARRIER_SALES_API_TOKEN:?Set a random secret}
+      TMS_MODE: mock
+      CARRIER_DB_PATH: /app/data/carrier.sqlite3
+    volumes:
+      - sandbox-data:/app/data
+volumes:
+  sandbox-data:
