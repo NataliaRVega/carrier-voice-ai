@@ -2,19 +2,13 @@
 
 **Platform-agnostic reference implementation — simulated environment, not production.**
 
-CarrierVoice AI is a generic, platform-agnostic reference backend for
-conversational agents that need to execute controlled enterprise freight workflows.
-It evolved from Natalia Vega's original
-[FDE (Forward Deployed Engineer) project](https://github.com/NataliaRVega/fde-carrier-automation),
-which remains independently maintained and unchanged.
+CarrierVoice AI is a generic backend for conversational agents that execute controlled enterprise freight workflows. It evolved from Natalia Vega's original [Forward Deployed Engineer (FDE) project](https://github.com/NataliaRVega/fde-carrier-automation), which remains unchanged. The original implementation is Natalia's work; this derivative includes AI-assisted engineering improvements.
 
-The core is intentionally independent of any conversational AI vendor. It exposes
-typed REST APIs for voice, chat, or custom agent orchestration platforms. ElevenLabs
-is the first documented example adapter, not a runtime dependency.
+The core is independent of any conversational AI vendor. It exposes typed REST APIs for voice, chat, or custom agent orchestration platforms. ElevenLabs is the first documented example adapter, not a runtime dependency.
 
-The project uses synthetic carrier, shipment and rate fixtures. It is a technical
-portfolio demonstration, not a live freight service. The original implementation
-is Natalia's work; this derivative includes AI-assisted engineering improvements.
+## Source and quick start
+
+[Download the complete source archive](carrier-voice-ai-source.zip). Extract it and run the commands below from the extracted project directory. The archive contains the backend, tests, Docker configuration, documentation and ElevenLabs integration templates.
 
 ## Platform integrations
 
@@ -22,21 +16,21 @@ is Natalia's work; this derivative includes AI-assisted engineering improvements
 | --- | --- |
 | Any agent with authenticated HTTP tools | Generic REST API and OpenAPI contract |
 | ElevenLabs Agents | Manual tool mapping, prompt and evaluation scenarios; live integration pending |
-| Other voice/chat or custom platforms | Adapt the same REST contract; not independently tested |
+| Other voice/chat or custom platforms | Adapt the REST contract; not independently tested |
 
 No vendor account, SDK, or LLM is required to run or test the backend.
 
-## What it demonstrates
+## Architecture and capabilities
 
-- FastAPI tool endpoints backed by a deterministic state machine.
-- Authenticated webhook calls and conversation-bound context.
-- Simulated carrier checks, OTP, load search, negotiation and booking.
+- FastAPI tools backed by a deterministic state machine and business policies.
+- Authenticated webhooks and conversation-bound context.
+- Simulated carrier checks, OTP, load search, negotiation, booking and handoff.
 - SQLite transactions, persistent session audit records and unique simulated reservations.
-- Automated regression, adversarial and concurrency tests.
+- 40 automated regression, adversarial and concurrency tests passed locally.
 
 ```mermaid
 flowchart TD
-    A[ElevenLabs Agent - planned] -->|HTTPS authenticated server tools| B[FastAPI]
+    A[Conversational platform] -->|Authenticated REST tools| B[FastAPI]
     B --> C[Deterministic policies and state machine]
     C --> D[(SQLite sessions and reservations)]
     C --> E[Mock carrier registry / OTP / TMS]
@@ -54,39 +48,24 @@ export CARRIER_DB_PATH=data/carrier.sqlite3
 uvicorn carrier_sales.api.app:app --host 127.0.0.1 --port 8000
 ```
 
-See the interactive OpenAPI documentation at http://127.0.0.1:8000/docs.
-For all POST tools, provide a server-side Authorization Bearer token and
-X-Conversation-ID header matching call_id. Use a distinct ID for each conversation.
-The optional local-test bypass is disabled by default and must never be used online.
+Open the interactive API documentation at http://127.0.0.1:8000/docs. For POST tools, provide a server-side Authorization Bearer token and X-Conversation-ID header matching call_id. Use a distinct ID for each conversation.
 
 ```bash
 pytest -q
 ```
 
-## ElevenLabs
+## ElevenLabs integration
 
-See [integration guide](integrations/elevenlabs/README.md) and the
-[agent instructions](integrations/elevenlabs/agent-prompt.md). These are
-configuration artifacts, not a provisioned agent. No credentials are stored.
+The source archive includes an integration guide, tool definitions, agent prompt and evaluation scenarios under `integrations/elevenlabs/`. These are configuration artifacts, not a provisioned agent. No credentials are stored.
 
-## Security boundaries / known limitations
+## Security boundaries and limitations
 
-- Mock-only API; real TMS network calls are intentionally disabled.
-- The demo OTP is a fixed fictional fixture; expiry, send-before-verify and
-  attempt controls do not make it real identity verification.
-- The shared token authorizes trusted webhook callers, not individual human identities.
-  A caller with the token could impersonate other conversations. Production requires
-  independently issued credentials, identity binding and tenant authorization.
-- A spoken confirmation is simulated using a strict boolean. Real bookings require
-  independently validated consent, durable remote idempotency and reconciliation.
-- SQLite is appropriate for a single shared-volume sandbox, not distributed replicas.
-  No retention policy, encrypted storage or global rate limiter is implemented.
-- Mock bookings and handoffs are not real shipments or real transfers.
-- Negotiation outputs hide the internal ceiling field; repeated probes can still
-  infer bounds. No commercial data should be used.
-- Original workflow functions and TCP adapter remain as historical reference;
-  not the public API path. Full domain refactor, integration testing and CI run pending.
-- No actual business impact, live latency, or ElevenLabs conversational success
-  metrics have been measured.
+- Synthetic fixtures only: no real freight, OTP delivery or human transfer.
+- The shared token authenticates trusted webhook callers, not individual human identities. Production requires independently issued credentials, identity binding and tenant authorization.
+- Spoken consent is simulated; real bookings require validated consent, durable remote idempotency and reconciliation.
+- SQLite is intended for a single shared-volume sandbox. No retention policy, encrypted storage or global rate limiter is implemented.
+- The internal rate ceiling is not directly returned; repeated probes may still infer bounds.
+- The legacy TCP adapter is historical reference only; external writes are disabled in the sandbox API.
+- Docker, hosted CI and live conversational tests have not been verified. No real business impact or latency metrics are claimed.
 
-See [changes](docs/changes.md) for provenance and status.
+See `docs/changes.md` inside the archive for provenance and implementation details.
