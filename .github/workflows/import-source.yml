@@ -1,0 +1,36 @@
+name: One-time source import
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'NataliaRVega/carrier-voice-ai' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import published archive
+        run: |
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          roots = {'src', 'tests', 'docs', 'integrations'}
+          files = {'.env.example', '.gitignore', 'Dockerfile', 'docker-compose.yml', 'pyproject.toml'}
+          with ZipFile('carrier-voice-ai-source.zip') as archive:
+              for entry in archive.infolist():
+                  path = PurePosixPath(entry.filename)
+                  if path.is_absolute() or '..' in path.parts or entry.is_dir():
+                      raise ValueError(entry.filename)
+                  if path.parts[0] not in roots and str(path) not in files:
+                      continue
+                  target = Path(*path.parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  if target.exists():
+                      raise FileExistsError(target)
+                  target.write_bytes(archive.read(entry))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- src tests docs integrations .env.example .gitignore Dockerfile docker-compose.yml pyproject.toml
+          git commit -m 'Import source files from published archive'
+          git push origin HEAD:main
